@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e2e">
+<meta name="description" content="Lupus in Fabula: il gioco di Lupi e Villici da giocare nel browser con gli amici.">
+<title>Lupus in Fabula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<style>
+/* ---------- Colori: un set per ogni momento della giornata ---------- */
+:root {
+  --titoli: "Grenze Gotisch", "Palatino Linotype", Palatino, Georgia, serif;
+  --testi: "Alegreya Sans", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --sangue: #ff6b6b;
+}
+body, body[data-tema="notte"] {
+  --cielo-alto: #0e0c33;
+  --cielo-basso: #51379f;
+  --colline: #2a2166;
+  --terra: #16133f;
+  --fondo: #100e2e;
+  --pannello: #1d1950;
+  --campo: #0f0d2e;
+  --bordo: #463c93;
+  --testo: #f2eefe;
+  --tenue: #b9b0e6;
+  --accento: #b09cff;
+  --su-accento: #17113f;
+  --astro: #f6edcf;
+  --titolo-cielo: #f6f0ff;
+  --muro: #3a3087;
+  --tetto: #5d4cc0;
+  --luce: #ffd27a;
+  --stelle: 1;
+}
+body[data-tema="giorno"] {
+  --cielo-alto: #ffc65c;
+  --cielo-basso: #f58a36;
+  --colline: #a8501f;
+  --terra: #4a2410;
+  --fondo: #2b150a;
+  --pannello: #432310;
+  --campo: #241007;
+  --bordo: #8a5126;
+  --testo: #fff3e0;
+  --tenue: #e8bf95;
+  --accento: #ffb43f;
+  --su-accento: #341704;
+  --astro: #fff6d8;
+  --titolo-cielo: #341704;
+  --muro: #8a4a22;
+  --tetto: #d9762f;
+  --luce: #ffe9b0;
+  --stelle: 0;
+}
+body[data-tema="voto"] {
+  --cielo-alto: #7d1f1c;
+  --cielo-basso: #f0682c;
+  --colline: #6b2016;
+  --terra: #3a130d;
+  --fondo: #260c08;
+  --pannello: #401810;
+  --campo: #1f0906;
+  --bordo: #8f3a24;
+  --testo: #fff0e6;
+  --tenue: #ecb39b;
+  --accento: #ff9145;
+  --su-accento: #300c04;
+  --astro: #ffd9a0;
+  --titolo-cielo: #fff4e8;
+  --muro: #7a2d1c;
+  --tetto: #c14e2a;
+  --luce: #ffd27a;
+  --stelle: 0;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--fondo);
+  color: var(--testo);
+  font: 500 1.0625rem/1.45 var(--testi);
+  transition: background-color .9s ease;
+}
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { font-family: var(--titoli); font-weight: 700; line-height: 1.05; text-wrap: balance; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--astro); outline-offset: 2px; }
+.ico { width: 1.25em; height: 1.25em; fill: currentColor; flex: none; }
+
+.btn {
+  min-height: 46px;
+  padding: .55rem 1.1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accento);
+  color: var(--su-accento);
+  font-weight: 800;
+  transition: filter .15s, transform .1s;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.1); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { background: var(--bordo); color: var(--tenue); }
+.btn.leggero { background: transparent; color: var(--testo); box-shadow: inset 0 0 0 2px var(--bordo); font-weight: 700; }
+.campo {
+  width: 100%;
+  min-height: 46px;
+  padding: .5rem .85rem;
+  border: 2px solid var(--bordo);
+  border-radius: 8px;
+  background: var(--campo);
+}
+.campo::placeholder { color: var(--tenue); opacity: .8; }
+.campo:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------- Cielo, astro e colline ---------- */
+.cielo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--cielo-alto), var(--cielo-basso));
+}
+.cielo::before { /* stelle */
+  content: "";
+  position: absolute; inset: 0;
+  opacity: var(--stelle);
+  transition: opacity .9s;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 23% 55%, #fff, transparent),
+    radial-gradient(2px 2px at 37% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 48% 38%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 61% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 72% 48%, #fff, transparent),
+    radial-gradient(2px 2px at 84% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 94% 12%, #fff, transparent);
+}
+.astro {
+  position: absolute;
+  width: 50px; height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: var(--astro);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--astro) 20%, transparent), 0 0 50px 10px color-mix(in srgb, var(--astro) 45%, transparent);
+  left: 80%; top: 34%;
+}
+.colline { position: absolute; left: 0; bottom: -1px; width: 100%; height: 54px; fill: var(--colline); }
+
+/* ---------- Schermata iniziale ---------- */
+#home { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: minmax(250px, 1fr) auto; }
+#home .cielo { display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem 1.25rem 84px; }
+#home .astro { width: 190px; height: 190px; margin: -95px 0 0 -95px; left: 74%; top: 40%; }
+@media (max-width: 620px) { #home .astro { width: 84px; height: 84px; margin: -42px 0 0 -42px; left: 80%; top: 58px; } #home .cielo { padding-top: 120px; } }
+#home h1 { position: relative; font-size: clamp(4rem, 15vw, 9.5rem); line-height: .8; color: var(--titolo-cielo); max-width: 1080px; width: 100%; margin: 0 auto; }
+#home h1 span { display: block; }
+#home h1 span + span { padding-left: .55em; }
+.profilo { position: absolute; left: 0; bottom: -1px; width: 100%; height: 76px; }
+.ingresso { width: 100%; max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; }
+.ingresso > p { max-width: 56ch; color: var(--tenue); margin-bottom: 1.4rem; font-size: 1.15rem; }
+.modulo { display: grid; gap: 1.1rem; grid-template-columns: 1fr; align-items: end; }
+.modulo label { display: block; font-weight: 700; margin-bottom: .35rem; }
+.codice-riga { display: flex; gap: .6rem; }
+.codice-riga .campo { text-transform: uppercase; letter-spacing: .25em; font-weight: 800; }
+.codice-riga .campo::placeholder { letter-spacing: .25em; font-weight: 500; }
+.codice-riga .btn { white-space: nowrap; }
+.errore { color: var(--sangue); font-weight: 700; min-height: 1.6em; margin-top: .8rem; }
+.link { background: none; border: 0; padding: .6rem 0; color: var(--testo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 820px) {
+  .modulo { grid-template-columns: 1.2fr auto 1.5fr; gap: 1.5rem; }
+}
+
+/* ---------- Barra superiore ---------- */
+.barra {
+  position: fixed; z-index: 20; top: 0; left: 0; right: 0;
+  height: calc(64px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 1rem 0;
+  display: flex; align-items: center; gap: .75rem;
+  background: var(--fondo);
+  border-bottom: 2px solid var(--bordo);
+  transition: background-color .9s ease;
+}
+.barra .stato-fase { flex: 1; min-width: 0; display: flex; align-items: center; gap: .3rem 1rem; }
+#fase { font: 700 1.6rem/1 var(--titoli); white-space: nowrap; }
+.badge {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .2rem .65rem; border: 0; border-radius: 6px;
+  background: var(--accento); color: var(--su-accento);
+  font-weight: 800; font-size: 1rem; white-space: nowrap;
+}
+.badge.lupo { background: #d92f3c; color: #fff; }
+#timer { font: 700 2.3rem/1 var(--titoli); font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: center; }
+#timer.poco { color: var(--sangue); }
+.barra .btn { min-height: 42px; padding: .4rem .8rem; white-space: nowrap; font-size: 1rem; }
+@media (max-width: 620px) {
+  .barra { padding-left: .75rem; padding-right: .75rem; gap: .5rem; }
+  .barra .stato-fase { flex-direction: column; align-items: flex-start; }
+  #fase { font-size: 1.3rem; }
+  .badge { font-size: .875rem; padding: .05rem .45rem; }
+  #timer { font-size: 2rem; }
+  .barra .btn { font-size: .9375rem; padding: .4rem .6rem; }
+}
+
+/* ---------- Stanza: villaggio a sinistra, piazza a destra ---------- */
+#stanza {
+  padding-top: calc(64px + env(safe-area-inset-top));
+  display: grid; grid-template-columns: minmax(0, 1fr);
+}
+.villaggio { background: var(--terra); transition: background-color .9s ease; display: flex; flex-direction: column; min-width: 0; }
+.villaggio .cielo { min-height: 200px; padding: 104px 1.25rem 62px; display: flex; flex-direction: column; justify-content: flex-end; }
+#titolo { position: relative; font-size: clamp(1.7rem, 4.2vw, 2.7rem); color: var(--titolo-cielo); max-width: 26ch; overflow-wrap: anywhere; }
+.codice-grande { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1.25rem; }
+.codice-grande strong { font: 800 clamp(3.6rem, 11vw, 5.8rem)/.8 var(--testi); letter-spacing: .08em; color: var(--titolo-cielo); }
+.codice-grande span { display: block; font-weight: 700; margin-bottom: .7rem; }
+.codice-grande .azioni { display: flex; flex-wrap: wrap; gap: .5rem; }
+.codice-grande .leggero { background: var(--cielo-alto); }
+
+.case { list-style: none; padding: .5rem .75rem 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; }
+.case li { width: 132px; }
+.casa {
+  position: relative;
+  width: 100%; height: 100%;
+  padding: .5rem .25rem .6rem;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  color: var(--testo);
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; line-height: 1.2;
+}
+.casa:disabled { color: var(--testo); cursor: default; }
+.casa svg.disegno { width: 92px; height: 84px; margin-bottom: .35rem; overflow: visible; }
+.casa .nome { font-weight: 800; max-width: 100%; overflow-wrap: anywhere; }
+.casa .nota { font-size: .9375rem; color: var(--tenue); max-width: 100%; overflow-wrap: anywhere; }
+.casa .ruolo { display: inline-flex; align-items: center; gap: .25rem; font-size: .9375rem; font-weight: 700; color: var(--accento); }
+.casa .ruolo.lupo { color: #ff8f8f; }
+.casa.bersaglio:not(:disabled) { background: color-mix(in srgb, var(--accento) 13%, transparent); cursor: pointer; }
+.casa.bersaglio:hover:not(:disabled) { background: color-mix(in srgb, var(--accento) 26%, transparent); }
+.casa.scelta, .casa.scelta:hover { background: var(--accento) !important; color: var(--su-accento); }
+.casa.scelta .nota, .casa.scelta .ruolo { color: var(--su-accento); }
+.casa.morta .disegno { --luce: #0b0806; opacity: .45; }
+.casa.morta .nome { text-decoration: line-through; opacity: .75; }
+.casa .assi { display: none; }
+.casa.morta .assi { display: block; }
+.casa.lontana .disegno { opacity: .5; }
+.segno {
+  position: absolute; top: .4rem; right: .6rem;
+  padding: 0 .45rem; border-radius: 6px;
+  background: var(--astro); color: #2a1208;
+  font-weight: 800; font-size: .9375rem; line-height: 1.6;
+}
+@media (max-width: 620px) {
+  .case { padding: .5rem .25rem; gap: .15rem; }
+  .case li { width: calc(33.333% - .15rem); }
+  .casa svg.disegno { width: 74px; height: 68px; }
+}
+
+.comandi {
+  position: sticky; bottom: 0; z-index: 5;
+  margin-top: auto;
+  padding: .9rem 1.25rem calc(.9rem + env(safe-area-inset-bottom));
+  background: var(--pannello);
+  border-top: 2px solid var(--bordo);
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; flex-wrap: wrap;
+}
+.comandi p { flex: 1 1 15rem; }
+.comandi p strong { display: block; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
+.comandi p span { color: var(--tenue); }
+.comandi .btn { flex: 0 1 auto; min-width: 11rem; }
+@media (max-width: 620px) { .comandi .btn { flex: 1 1 100%; } }
+
+/* ---------- Riepilogo finale ---------- */
+.riepilogo { padding: 1.25rem; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.riepilogo h3 { font-size: 1.7rem; margin-bottom: .4rem; }
+.riepilogo ul { list-style: none; padding: 0; }
+.riepilogo li { display: flex; align-items: center; gap: .7rem; padding: .5rem 0; border-top: 1px solid var(--bordo); }
+.riepilogo li .ico { font-size: 1.4rem; color: var(--accento); }
+.riepilogo li.lupo .ico { color: #ff8f8f; }
+.riepilogo li div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.riepilogo li b { font-weight: 800; }
+.riepilogo li small { display: block; font-size: .9375rem; color: var(--tenue); }
+.riepilogo li.fuori b { text-decoration: line-through; opacity: .75; }
+
+/* ---------- Piazza: chat ed eventi ---------- */
+.piazza { display: flex; flex-direction: column; min-width: 0; background: var(--fondo); transition: background-color .9s ease; }
+.schede { display: flex; border-bottom: 2px solid var(--bordo); padding: 0 .75rem; }
+.schede button {
+  position: relative; flex: 1;
+  min-height: 48px; border: 0; background: none;
+  color: var(--tenue); font-weight: 700;
+}
+.schede button[aria-selected="true"] { color: var(--testo); box-shadow: inset 0 -4px 0 var(--accento); }
+.schede button.nuovi::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: .4rem; border-radius: 50%; background: var(--sangue); vertical-align: middle; }
+#messaggi { flex: 1; height: 46vh; min-height: 260px; overflow-y: auto; overscroll-behavior: contain; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+#messaggi:empty::before { content: attr(data-vuoto); color: var(--tenue); margin: auto; text-align: center; max-width: 26ch; }
+.msg { overflow-wrap: anywhere; line-height: 1.35; }
+.msg b { font-weight: 800; color: var(--accento); }
+.msg.branco b { color: #ff8f8f; }
+.msg.io b { color: var(--astro); }
+.ev { color: var(--tenue); overflow-wrap: anywhere; line-height: 1.35; }
+.ev.notte, .ev.giorno, .ev.voto { font: 700 1.35rem/1.15 var(--titoli); color: var(--testo); margin-top: .6rem; }
+.ev.morte, .ev.alba, .ev.moneta, .ev.fine, .ev.visione { padding: .6rem .8rem; border-radius: 8px; font-weight: 800; }
+.ev.morte { background: #8e1c28; color: #fff; }
+.ev.alba { background: #1f6a4f; color: #fff; }
+.ev.moneta, .ev.fine { background: var(--astro); color: #2a1208; }
+.ev.visione { background: #3b2f9b; color: #fff; }
+#scrivi { display: flex; gap: .5rem; padding: .75rem 1rem; border-top: 2px solid var(--bordo); }
+.uscita { padding: .25rem 1rem 1rem; }
+
+@media (min-width: 960px) {
+  #stanza { grid-template-columns: minmax(0, 1fr) 390px; height: 100vh; height: 100dvh; }
+  .villaggio { overflow-y: auto; }
+  .villaggio .cielo { flex: none; }
+  .piazza { border-left: 2px solid var(--bordo); min-height: 0; }
+  #messaggi { height: auto; min-height: 0; }
+  .case { padding-top: 1.25rem; gap: .75rem; }
+  .case li { width: 148px; }
+  .casa svg.disegno { width: 112px; height: 102px; }
+}
+
+/* ---------- Finestre ---------- */
+dialog {
+  width: min(680px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 2px solid var(--bordo);
+  border-radius: 14px;
+  background: var(--pannello);
+  color: var(--testo);
+  overflow: auto;
+}
+dialog::backdrop { background: rgba(8, 5, 20, .75); }
+.testata {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .9rem 1.25rem; background: var(--pannello); border-bottom: 2px solid var(--bordo);
+}
+.testata h2 { font-size: 2rem; }
+.testo-manuale { padding: 1rem 1.25rem 1.75rem; }
+.testo-manuale h3 { font-size: 1.6rem; margin: 1.6rem 0 .5rem; }
+.testo-manuale p { margin-bottom: .6rem; max-width: 66ch; }
+.testo-manuale ul, .testo-manuale ol { margin: 0; padding-left: 1.2rem; }
+.testo-manuale li { margin-bottom: .45rem; max-width: 64ch; }
+.ruoli-manuale { display: grid; gap: .9rem; }
+.ruoli-manuale > div { display: grid; grid-template-columns: 2.4rem 1fr; gap: .8rem; align-items: start; }
+.ruoli-manuale .ico { font-size: 1.9rem; color: var(--accento); }
+.ruoli-manuale .lupo .ico { color: #ff8f8f; }
+.ruoli-manuale p { margin: 0; }
+.tabella { border-collapse: collapse; width: 100%; max-width: 420px; }
+.tabella th, .tabella td { text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--bordo); }
+
+.carta { width: min(400px, calc(100vw - 1.5rem)); text-align: center; }
+.carta > div { padding: 2rem 1.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.carta .ico { width: 108px; height: 108px; color: var(--accento); }
+.carta.lupo .ico { color: #ff6b6b; }
+.carta h2 { font-size: 3.1rem; overflow-wrap: anywhere; }
+.carta .btn { width: 100%; margin-top: .6rem; }
+#dlg-visione h2 { font-size: 2.5rem; }
+#dlg-visione.lupo { background: #7c1522; border-color: #ff8f8f; }
+.moneta {
+  width: 120px; height: 120px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #ffcf5c; color: #5a3306;
+  box-shadow: inset 0 0 0 8px #e0a02c;
+  font: 700 3.6rem/1 var(--titoli);
+  animation: gira 1.6s cubic-bezier(.2, .7, .3, 1);
+}
+@keyframes gira { from { transform: translateY(0) rotateX(0); } 45% { transform: translateY(-34px) rotateX(1000deg); } to { transform: translateY(0) rotateX(2160deg); } }
+
+#avviso {
+  position: fixed; z-index: 50; left: 50%; top: calc(76px + env(safe-area-inset-top)); transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 2rem);
+  padding: .7rem 1.1rem; border-radius: 8px;
+  background: var(--astro); color: #2a1208; font-weight: 800;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body data-tema="notte">
+
+<!-- Disegni riutilizzabili -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lupo" viewBox="0 0 64 64"><path d="M8 5l14 11h20L56 5l-1 25 5 11-13 5-9 13H26l-9-13-13-5 5-11zM18 30l9 8 2-5zm28 0l-11 3 2 5zM27 50l5 5 5-5z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-guardia" viewBox="0 0 64 64"><path d="M32 4l24 8v19c0 14-10 24-24 29C18 55 8 45 8 31V12zm-4 12v12H16v8h12v14h8V36h12v-8H36V16z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-veggente" viewBox="0 0 64 64"><path d="M32 18c14 0 24 9 29 17-5 8-15 17-29 17S8 43 3 35c5-8 15-17 29-17zm0 5a12 12 0 100 24 12 12 0 000-24zm0 6a6 6 0 110 12 6 6 0 010-12z" fill-rule="evenodd"/><path d="M30 2h4v11h-4zM11 8l4-2 5 9-4 2zM53 8l-4-2-5 9 4 2z"/></symbol>
+  <symbol id="i-puttana" viewBox="0 0 64 64"><path d="M30 2h4v6h10l6 10H14L20 8h10zM16 21h32l-4 29H20zm16 5c-5 7-8 11-8 15a8 8 0 0016 0c0-4-3-8-8-15zM16 53h32v7H16z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-villico" viewBox="0 0 64 64"><path d="M12 4h6v17c0 4 3 7 11 7V4h6v24c8 0 11-3 11-7V4h6v17c0 9-6 14-17 14v25h-6V35C18 35 12 30 12 21z"/></symbol>
+
+  <symbol id="casa-0" viewBox="0 0 110 100"><path d="M76 14h10v24H76z" fill="var(--muro)"/><path d="M16 46h78v54H16z" fill="var(--muro)"/><path d="M55 10l47 38H8z" fill="var(--tetto)"/><path d="M27 58h18v18H27zM65 58h18v18H65z" fill="var(--luce)"/><path d="M48 76h14v24H48z" fill="var(--fondo)"/></symbol>
+  <symbol id="casa-1" viewBox="0 0 110 100"><path d="M28 36h54v64H28z" fill="var(--muro)"/><path d="M55 0l35 38H20z" fill="var(--tetto)"/><path d="M47 22a8 8 0 0116 0v10H47zM37 48h14v16H37zM59 48h14v16H59z" fill="var(--luce)"/><path d="M47 76a8 8 0 0116 0v24H47z" fill="var(--fondo)"/></symbol>
+  <symbol id="casa-2" viewBox="0 0 110 100"><path d="M10 54h90v46H10z" fill="var(--muro)"/><path d="M24 26h62l20 30H4z" fill="var(--tetto)"/><path d="M28 14h10v16H28z" fill="var(--muro)"/><path d="M20 64h16v16H20zM74 64h16v16H74zM48 38h14v12H48z" fill="var(--luce)"/><path d="M46 68h18v32H46z" fill="var(--fondo)"/></symbol>
+  <symbol id="casa-3" viewBox="0 0 110 100"><path d="M14 58h58v42H14z" fill="var(--muro)"/><path d="M62 32h34v68H62z" fill="var(--muro)"/><path d="M6 60l34-26 26 20v6z" fill="var(--tetto)"/><path d="M79 2l24 32H55z" fill="var(--tetto)"/><path d="M72 44h14v16H72zM24 68h14v14H24z" fill="var(--luce)"/><path d="M48 74h13v26H48z" fill="var(--fondo)"/></symbol>
+</svg>
+
+<!-- ============ Schermata iniziale ============ -->
+<main id="home">
+  <div class="cielo">
+    <div class="astro"></div>
+    <svg class="profilo" viewBox="0 0 1200 76" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path fill="var(--colline)" d="M0 76V48q150-40 320-12t330-6 290 4 260-10v52z"/>
+      <path fill="var(--fondo)" d="M0 76V66h90V44l24-20 24 20v22h50V50l34-16 34 16v16h120V40h8V26l14-18 14 18v14h8v26h110V48l28-18 28 18v18h150V46l30-24 30 24v20h60V52l26-14 26 14v14h110V42l22-20 22 20v24H1200v10z"/>
+    </svg>
+    <h1><span>Lupus</span><span>in Fabula</span></h1>
+  </div>
+  <div class="ingresso">
+    <p>Di notte i Lupi sbranano, di giorno il villaggio accusa. Servono almeno 5 amici, ognuno dal proprio telefono o computer.</p>
+    <div class="modulo">
+      <div>
+        <label for="nickname">Il tuo nickname</label>
+        <input class="campo" id="nickname" maxlength="16" autocomplete="off" placeholder="Come ti chiami?">
+      </div>
+      <button class="btn" id="btn-crea" type="button">Crea Stanza</button>
+      <form id="form-entra">
+        <label for="codice">Codice della stanza</label>
+        <div class="codice-riga">
+          <input class="campo" id="codice" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+          <button class="btn leggero" type="submit">Entra</button>
+        </div>
+      </form>
+    </div>
+    <p class="errore" id="errore-home" role="alert"></p>
+    <button class="link" type="button" data-manuale>📖 Manuale Regole</button>
+  </div>
+</main>
+
+<!-- ============ Stanza: lobby, partita e riepilogo ============ -->
+<header class="barra" id="barra" hidden>
+  <div class="stato-fase">
+    <span id="fase"></span>
+    <button class="badge" id="badge" type="button" title="Rivedi il tuo ruolo" hidden></button>
+  </div>
+  <span id="timer" role="timer" aria-label="Tempo rimasto"></span>
+  <button class="btn leggero" type="button" data-manuale>📖 Manuale Regole</button>
+</header>
+
+<main id="stanza" hidden>
+  <section class="villaggio" aria-label="Villaggio">
+    <div class="cielo">
+      <div class="astro" id="astro"></div>
+      <svg class="colline" viewBox="0 0 1200 54" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 54V30Q170-8 380 22t400-6 420 10v28z"/>
+        <path fill="var(--terra)" d="M0 54V44q200-22 430-6t420-4 350 4v16z"/>
+      </svg>
+      <h2 id="titolo"></h2>
+      <div class="codice-grande" id="codice-grande" hidden>
+        <div><span>Codice della stanza</span><strong id="codice-stanza"></strong></div>
+        <div class="azioni">
+          <button class="btn leggero" type="button" id="btn-copia">Copia codice</button>
+          <button class="btn leggero" type="button" id="btn-link">Copia link d'invito</button>
+        </div>
+      </div>
+    </div>
+    <ul class="case" id="case"></ul>
+    <div class="riepilogo" id="riepilogo" hidden></div>
+    <div class="comandi" id="comandi">
+      <p aria-live="polite"><strong id="guida"></strong><span id="guida-nota"></span></p>
+      <button class="btn" type="button" id="btn-azione"></button>
+    </div>
+  </section>
+
+  <section class="piazza" aria-label="Chat ed eventi">
+    <div class="schede" role="tablist">
+      <button type="button" role="tab" data-scheda="villaggio">Chat</button>
+      <button type="button" role="tab" data-scheda="branco">Branco</button>
+      <button type="button" role="tab" data-scheda="eventi">Eventi</button>
+    </div>
+    <div id="messaggi" role="log" aria-live="polite" tabindex="0"></div>
+    <form id="scrivi">
+      <input class="campo" id="testo-chat" maxlength="300" autocomplete="off" aria-label="Messaggio">
+      <button class="btn" type="submit" id="btn-invia">Invia</button>
+    </form>
+    <div class="uscita"><button class="link" type="button" id="btn-esci">Esci dalla stanza</button></div>
+  </section>
+</main>
+
+<div id="avviso" role="status" hidden></div>
+
+<!-- ============ Finestre ============ -->
+<dialog id="dlg-manuale" aria-labelledby="t-manuale">
+  <div class="testata"><h2 id="t-manuale">Manuale delle regole</h2><button class="btn leggero" type="button" data-chiudi>Chiudi</button></div>
+  <div class="testo-manuale">
+    <p>Nel villaggio si nascondono dei Lupi. Ogni notte sbranano qualcuno, ogni giorno il villaggio manda un sospettato al rogo. Nessuno conosce il ruolo degli altri, tranne i Lupi che si riconoscono tra loro.</p>
+
+    <h3>Come si vince</h3>
+    <ul>
+      <li><strong>Vincono i Villici</strong> (con Guardia, Veggente e Puttana) quando tutti i Lupi sono stati eliminati.</li>
+      <li><strong>Vincono i Lupi</strong> quando tutti gli altri sono stati eliminati e restano vivi solo Lupi.</li>
+    </ul>
+
+    <h3>Ruoli</h3>
+    <div class="ruoli-manuale">
+      <div class="lupo"><svg class="ico"><use href="#i-lupo"/></svg><p><strong>Lupo.</strong> Conosce gli altri Lupi e di notte parla con loro in una chat segreta. Ogni Lupo vota chi sbranare: se i voti sono pari, decide il caso. Può cambiare voto finché la notte non finisce.</p></div>
+      <div><svg class="ico"><use href="#i-guardia"/></svg><p><strong>Guardia.</strong> Ogni notte protegge un giocatore dall'attacco dei Lupi. Può proteggere la stessa persona più notti di fila, ma se stessa una sola volta in tutta la partita.</p></div>
+      <div><svg class="ico"><use href="#i-veggente"/></svg><p><strong>Veggente.</strong> Ogni notte sceglie un giocatore e scopre subito se è un Lupo oppure no.</p></div>
+      <div><svg class="ico"><use href="#i-puttana"/></svg><p><strong>Puttana.</strong> Ogni notte va a dormire da un altro giocatore. Se i Lupi cercano lei, non la trovano in casa e si salva. Se però va da un Lupo, muore. Se va dalla vittima dei Lupi e la Guardia non la protegge, muoiono entrambe.</p></div>
+      <div><svg class="ico"><use href="#i-villico"/></svg><p><strong>Villico.</strong> Di notte dorme. Di giorno discute, osserva e vota: è la sua unica arma.</p></div>
+    </div>
+
+    <h3>Le fasi</h3>
+    <ol>
+      <li><strong>Notte, 40 secondi.</strong> Lupi e ruoli speciali toccano una casa e confermano. La notte finisce prima se hanno scelto tutti. Chi non sceglie in tempo salta il turno.</li>
+      <li><strong>Dibattito, 120 secondi.</strong> Si scopre chi è morto e si discute nella chat. Se più della metà dei vivi preme "Passa al voto", si vota subito.</li>
+      <li><strong>Votazione, 40 secondi.</strong> Ogni vivo vota chi mandare al rogo. Il voto confermato non si cambia. Tutti vedono chi ha già votato; per chi, si scopre solo alla fine.</li>
+      <li><strong>Ballottaggio, 20 secondi.</strong> Se i più votati sono pari, o se nessuno vota, si rivota solo tra loro. Se c'è ancora parità, decide il lancio della moneta.</li>
+    </ol>
+
+    <h3>Chi viene eliminato</h3>
+    <p>Resta come spettatore: vede tutti i ruoli, la chat dei Lupi e le azioni della notte, ma non può più scrivere né votare. Il ruolo di chi muore non viene rivelato ai vivi fino alla fine.</p>
+    <p>Chi perde la connessione ha 30 secondi per rientrare, poi è eliminato. Chi preme "Esci dalla stanza" è eliminato subito.</p>
+
+    <h3>Quanti Lupi ci sono</h3>
+    <table class="tabella">
+      <thead><tr><th>Giocatori</th><th>Lupi</th></tr></thead>
+      <tbody>
+        <tr><td>da 5 a 7</td><td>2</td></tr>
+        <tr><td>8 o 9</td><td>3</td></tr>
+        <tr><td>da 10 a 12</td><td>4</td></tr>
+        <tr><td>13 o 14</td><td>5</td></tr>
+        <tr><td>da 15 a 17</td><td>6</td></tr>
+        <tr><td>18 o 19</td><td>7</td></tr>
+        <tr><td>20</td><td>8</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:.8rem">In ogni partita ci sono una Guardia, una Veggente e una Puttana. Tutti gli altri sono Villici.</p>
+  </div>
+</dialog>
+
+<dialog class="carta" id="dlg-ruolo" aria-labelledby="t-ruolo"><div>
+  <svg class="ico"><use id="ruolo-icona" href="#i-villico"/></svg>
+  <h2 id="t-ruolo"></h2>
+  <p id="ruolo-testo"></p>
+  <p id="ruolo-compagni"></p>
+  <button class="btn" type="button" data-chiudi>Ho capito</button>
+</div></dialog>
+
+<dialog class="carta" id="dlg-visione" aria-labelledby="t-visione"><div>
+  <p id="visione-nome"></p>
+  <h2 id="t-visione"></h2>
+  <button class="btn" type="button" data-chiudi>Ho capito</button>
+</div></dialog>
+
+<dialog class="carta" id="dlg-moneta" aria-labelledby="t-moneta"><div>
+  <div class="moneta" aria-hidden="true">L</div>
+  <p id="moneta-nomi"></p>
+  <h2 id="t-moneta"></h2>
+  <button class="btn" type="button" data-chiudi>Continua</button>
+</div></dialog>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+
+  const RUOLI = {
+    lupo: { nome: 'Lupo', testo: 'Di notte scegli con il branco chi sbranare. Di giorno, non farti scoprire.' },
+    guardia: { nome: 'Guardia', testo: 'Ogni notte proteggi qualcuno dai Lupi. Puoi proteggere te stessa una volta sola.' },
+    veggente: { nome: 'Veggente', testo: 'Ogni notte scopri se un giocatore è un Lupo. Attenzione a come lo racconti.' },
+    puttana: { nome: 'Puttana', testo: 'Ogni notte dormi da qualcuno: così i Lupi non ti trovano. Ma se vai da un Lupo, o dalla sua vittima, muori.' },
+    villico: { nome: 'Villico', testo: 'Di notte dormi. Di giorno ascolta, accusa e vota per trovare i Lupi.' }
+  };
+  const NOMI_FASE = {
+    lobby: () => 'Lobby',
+    notte: (s) => 'Notte ' + s.giorno,
+    dibattito: (s) => 'Giorno ' + s.giorno,
+    votazione: () => 'Votazione',
+    ballottaggio: () => 'Ballottaggio',
+    fine: () => 'Fine'
+  };
+
+  let stato = null;        // ultimo stato ricevuto dal server
+  let messaggi = [];       // messaggi che posso leggere
+  let selezione = null;    // casa toccata ma non ancora confermata
+  let scheda = 'villaggio';
+  let nuovi = {};          // schede con messaggi non letti
+  let fineFase = null;     // istante locale in cui scade il timer
+  let turno = -1;
+  let compagni = [];
+  let sostituito = false;
+
+  /* ---------- Memoria della scheda (per rientrare dopo una ricarica) ---------- */
+  const memoria = {
+    leggi(dove, k) { try { return window[dove].getItem(k); } catch (e) { return null; } },
+    scrivi(dove, k, v) { try { v === null ? window[dove].removeItem(k) : window[dove].setItem(k, v); } catch (e) { /* non disponibile */ } }
+  };
+  let sessione = null;
+  try { sessione = JSON.parse(memoria.leggi('sessionStorage', 'lupus')); } catch (e) { /* nessuna sessione */ }
+  function salvaSessione(v) {
+    sessione = v;
+    memoria.scrivi('sessionStorage', 'lupus', v ? JSON.stringify(v) : null);
+  }
+
+  /* ---------- Piccoli aiuti ---------- */
+  function crea(tag, classe, testo) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (testo !== undefined) e.textContent = testo;
+    return e;
+  }
+  const SVG = 'http://www.w3.org/2000/svg';
+  function disegno(id, classe) {
+    const s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('class', classe);
+    s.setAttribute('aria-hidden', 'true');
+    const u = document.createElementNS(SVG, 'use');
+    u.setAttribute('href', '#' + id);
+    s.appendChild(u);
+    return s;
+  }
+  let timerAvviso;
+  function avvisa(testo, fisso) {
+    $('avviso').textContent = testo;
+    $('avviso').hidden = false;
+    clearTimeout(timerAvviso);
+    if (!fisso) timerAvviso = setTimeout(() => { $('avviso').hidden = true; }, 3500);
+  }
+  function apri(dlg) { if (!dlg.open) dlg.showModal(); }
+  function chiudiFinestre() { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); }
+  const nomeDi = (id) => { const g = stato.giocatori.find((x) => x.id === id); return g ? g.nome : ''; };
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-manuale]')) { apri($('dlg-manuale')); $('dlg-manuale').scrollTop = 0; }
+    const chiudi = e.target.closest('[data-chiudi]');
+    if (chiudi) chiudi.closest('dialog').close();
+    if (e.target.tagName === 'DIALOG') e.target.close(); // tocco fuori dalla finestra
+  });
+
+  if (typeof io !== 'function') {
+    $('errore-home').textContent = 'Il server di gioco non risponde. Ricarica la pagina tra qualche secondo.';
+    return;
+  }
+  const socket = io();
+
+  /* ---------- Collegamento ---------- */
+  function mostraHome(errore) {
+    stato = null;
+    messaggi = [];
+    selezione = null;
+    fineFase = null;
+    turno = -1;
+    nuovi = {};
+    scheda = 'villaggio';
+    chiudiFinestre();
+    $('home').hidden = false;
+    $('stanza').hidden = true;
+    $('barra').hidden = true;
+    $('case').textContent = '';
+    document.body.dataset.tema = 'notte';
+    $('errore-home').textContent = errore || '';
+  }
+
+  socket.on('connect', () => {
+    $('avviso').hidden = true;
+    if (!sessione || sostituito) return;
+    socket.emit('rientra', sessione, (r) => {
+      if (r && r.errore) { salvaSessione(null); mostraHome(r.errore); }
+    });
+  });
+  socket.on('disconnect', () => { if (!sostituito) avvisa('Connessione persa. Provo a ricollegarmi…', true); });
+  socket.on('sostituito', () => {
+    sostituito = true;
+    sessione = null;
+    socket.disconnect();
+    mostraHome('Stai giocando in un\'altra scheda. Per giocare qui, ricarica la pagina.');
+  });
+
+  function dopoIngresso(r) {
+    if (r.errore) { $('errore-home').textContent = r.errore; return; }
+    salvaSessione({ codice: r.codice, chiave: r.chiave });
+    memoria.scrivi('localStorage', 'lupus-nome', $('nickname').value.trim());
+    window.scrollTo(0, 0);
+  }
+  function nickname() {
+    const n = $('nickname').value.trim();
+    if (!n) {
+      $('errore-home').textContent = 'Scrivi un nickname per giocare.';
+      $('nickname').focus();
+    }
+    return n;
+  }
+  $('btn-crea').addEventListener('click', () => {
+    const nome = nickname();
+    if (nome) socket.emit('crea', { nome }, dopoIngresso);
+  });
+  $('form-entra').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nome = nickname();
+    if (nome) socket.emit('entra', { nome, codice: $('codice').value }, dopoIngresso);
+  });
+  $('nickname').value = memoria.leggi('localStorage', 'lupus-nome') || '';
+  const invito = new URLSearchParams(location.search).get('stanza');
+  if (invito) $('codice').value = invito.slice(0, 4).toUpperCase();
+
+  $('btn-esci').addEventListener('click', () => {
+    const inGioco = stato && stato.io.vivo && !['lobby', 'fine'].includes(stato.fase);
+    if (inGioco && !confirm('Se esci ora vieni eliminato dalla partita. Vuoi uscire?')) return;
+    socket.emit('esci', {}, () => { salvaSessione(null); mostraHome(); });
+  });
+
+  async function copia(testo, conferma) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(testo); ok = true; } catch (e) {
+      const t = crea('textarea');
+      t.value = testo;
+      t.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(t);
+      t.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { /* non permesso */ }
+      t.remove();
+    }
+    avvisa(ok ? conferma : 'Copia a mano: ' + testo);
+  }
+  $('btn-copia').addEventListener('click', () => copia(stato.codice, 'Codice copiato'));
+  $('btn-link').addEventListener('click', () => copia(location.origin + '/?stanza=' + stato.codice, 'Link copiato'));
+
+  /* ---------- Eventi di gioco ---------- */
+  socket.on('stato', (s) => {
+    const cambiaFase = !stato || s.turno !== turno;
+    stato = s;
+    if (cambiaFase) {
+      turno = s.turno;
+      selezione = null;
+      if (document.activeElement !== $('testo-chat')) window.scrollTo(0, 0);
+      if (s.fase === 'notte' && s.io.ruolo === 'lupo') cambiaScheda('branco');
+      else if (s.fase === 'lobby' || s.fase === 'fine' || (s.fase === 'dibattito' && !s.io.spettatore)) cambiaScheda('villaggio');
+    }
+    fineFase = s.restante === null ? null : performance.now() + s.restante;
+    disegna();
+  });
+
+  function mostraRuolo() {
+    const ruolo = stato && stato.io.ruolo;
+    if (!ruolo) return;
+    const altri = stato.giocatori.filter((g) => g.ruolo === 'lupo' && g.id !== stato.io.id).map((g) => g.nome);
+    $('ruolo-icona').setAttribute('href', '#i-' + ruolo);
+    $('dlg-ruolo').classList.toggle('lupo', ruolo === 'lupo');
+    $('t-ruolo').textContent = RUOLI[ruolo].nome;
+    $('ruolo-testo').textContent = RUOLI[ruolo].testo;
+    const lista = ruolo === 'lupo' ? (compagni.length ? compagni : altri) : [];
+    $('ruolo-compagni').textContent = lista.length ? 'Il tuo branco: ' + lista.join(', ') + '.' : '';
+    apri($('dlg-ruolo'));
+  }
+  socket.on('ruolo', (r) => { compagni = r.compagni; chiudiFinestre(); mostraRuolo(); });
+  $('badge').addEventListener('click', mostraRuolo);
+
+  socket.on('visione', (v) => {
+    $('visione-nome').textContent = 'Hai scrutato ' + v.nome + '.';
+    $('t-visione').textContent = v.testo;
+    $('dlg-visione').classList.toggle('lupo', v.lupo);
+    apri($('dlg-visione'));
+  });
+
+  let timerMoneta;
+  socket.on('moneta', (m) => {
+    $('moneta-nomi').textContent = 'Ancora parità tra ' + m.nomi.join(', ') + '.';
+    $('t-moneta').textContent = 'Lancio della moneta…';
+    if ($('dlg-moneta').open) $('dlg-moneta').close();
+    apri($('dlg-moneta'));
+    clearTimeout(timerMoneta);
+    timerMoneta = setTimeout(() => {
+      $('t-moneta').textContent = 'Perde ' + m.perdente;
+      timerMoneta = setTimeout(() => $('dlg-moneta').close(), 3500);
+    }, 1600);
+  });
+
+  /* ---------- Chat ed eventi ---------- */
+  const schedaDi = (m) => (m.canale === 'branco' || m.canale === 'spettatori' ? 'branco' : 'villaggio');
+  function nellaScheda(m, quale) {
+    if (quale === 'eventi') return m.tipo !== 'chat' && schedaDi(m) === 'villaggio';
+    return schedaDi(m) === quale;
+  }
+  function rigaMessaggio(m) {
+    if (m.tipo !== 'chat') return crea('div', 'ev ' + m.tipo, m.testo);
+    const r = crea('div', 'msg' + (m.canale === 'branco' ? ' branco' : '') + (stato && m.da === stato.io.id ? ' io' : ''));
+    r.appendChild(crea('b', '', m.nome + ': '));
+    r.appendChild(document.createTextNode(m.testo));
+    return r;
+  }
+  function disegnaMessaggi() {
+    const box = $('messaggi');
+    box.textContent = '';
+    for (const m of messaggi) if (nellaScheda(m, scheda)) box.appendChild(rigaMessaggio(m));
+    box.dataset.vuoto = {
+      villaggio: 'Ancora nessun messaggio. Saluta il villaggio.',
+      branco: 'Qui scrivono solo i Lupi.',
+      eventi: 'Qui trovi la cronaca della partita.'
+    }[scheda];
+    box.scrollTop = box.scrollHeight;
+  }
+  function cambiaScheda(quale) {
+    scheda = quale;
+    nuovi[quale] = false;
+    disegnaMessaggi();
+    disegnaSchede();
+  }
+  function disegnaSchede() {
+    const branco = stato && (stato.io.ruolo === 'lupo' || stato.io.spettatore || stato.fase === 'fine');
+    document.querySelectorAll('.schede button').forEach((b) => {
+      const q = b.dataset.scheda;
+      if (q === 'branco') {
+        b.hidden = !branco;
+        b.textContent = stato && (stato.io.spettatore || stato.fase === 'fine') ? 'Lupi e notte' : 'Branco';
+      }
+      b.setAttribute('aria-selected', String(q === scheda));
+      b.classList.toggle('nuovi', !!nuovi[q]);
+    });
+  }
+  document.querySelector('.schede').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) { cambiaScheda(b.dataset.scheda); disegnaScrittura(); }
+  });
+  socket.on('storico', (lista) => { messaggi = lista; disegnaMessaggi(); });
+  socket.on('messaggio', (m) => {
+    messaggi.push(m);
+    if (nellaScheda(m, scheda)) {
+      const box = $('messaggi');
+      const inFondo = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      box.appendChild(rigaMessaggio(m));
+      if (inFondo || (stato && m.da === stato.io.id)) box.scrollTop = box.scrollHeight;
+    } else if (m.tipo === 'chat') {
+      nuovi[schedaDi(m)] = true;
+      disegnaSchede();
+    }
+  });
+  $('scrivi').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const testo = $('testo-chat').value.trim();
+    if (!testo) return;
+    const dove = stato.fase === 'notte' ? 'branco' : 'villaggio';
+    if (scheda !== dove) cambiaScheda(dove);
+    socket.emit('chat', { testo }, (r) => {
+      if (r.errore) avvisa(r.errore); else $('testo-chat').value = '';
+    });
+  });
+  function disegnaScrittura() {
+    const s = stato;
+    if (!s) return;
+    let motivo = '';
+    if (s.io.spettatore) motivo = 'Sei spettatore: puoi solo leggere';
+    else if (s.fase === 'notte' && s.io.ruolo !== 'lupo') motivo = 'Il villaggio dorme';
+    $('testo-chat').disabled = $('btn-invia').disabled = !!motivo;
+    $('testo-chat').placeholder = motivo || (s.fase === 'notte' ? 'Scrivi al branco' : 'Scrivi al villaggio');
+    if (motivo) $('testo-chat').value = '';
+  }
+
+  /* ---------- Villaggio ---------- */
+  const CASE = new Map(); // id giocatore -> elementi della sua casa
+  function nuovaCasa(id, indice) {
+    const li = crea('li');
+    const b = crea('button', 'casa');
+    b.type = 'button';
+    const d = disegno('casa-' + (indice % 4), 'disegno');
+    const assi = document.createElementNS(SVG, 'path');
+    assi.setAttribute('class', 'assi');
+    assi.setAttribute('d', 'M18 44l74 44M92 44L18 88');
+    assi.setAttribute('stroke', '#e8d9c4');
+    assi.setAttribute('stroke-width', '7');
+    d.setAttribute('viewBox', '0 0 110 100');
+    d.appendChild(assi);
+    const nome = crea('span', 'nome');
+    const ruolo = crea('span', 'ruolo');
+    const nota = crea('span', 'nota');
+    const segno = crea('span', 'segno');
+    b.append(d, nome, ruolo, nota, segno);
+    b.addEventListener('click', () => {
+      selezione = selezione === id ? null : id;
+      disegna();
+    });
+    li.appendChild(b);
+    return { li, b, nome, ruolo, nota, segno };
+  }
+
+  function puoScegliere() {
+    const s = stato;
+    if (!s.io.vivo || !s.io.bersagli.length) return false;
+    if (s.fase === 'notte') return s.io.ruolo === 'lupo' || !s.io.scelta;
+    return (s.fase === 'votazione' || s.fase === 'ballottaggio') && !s.io.scelta;
+  }
+
+  function disegnaCase() {
+    const s = stato;
+    const lista = $('case');
+    const presenti = new Set(s.giocatori.map((g) => g.id));
+    for (const [id, c] of CASE) if (!presenti.has(id)) { c.li.remove(); CASE.delete(id); }
+    const attiva = puoScegliere();
+
+    s.giocatori.forEach((g, i) => {
+      let c = CASE.get(g.id);
+      if (!c) { c = nuovaCasa(g.id, i); CASE.set(g.id, c); }
+      if (lista.children[i] !== c.li) lista.insertBefore(c.li, lista.children[i] || null);
+
+      const bersaglio = attiva && s.io.bersagli.includes(g.id);
+      const scelta = selezione ? selezione === g.id : s.io.scelta === g.id;
+      c.b.disabled = !bersaglio;
+      c.b.className = 'casa' + (bersaglio ? ' bersaglio' : '') + (scelta ? ' scelta' : '') +
+        (g.vivo ? '' : ' morta') + (g.connesso ? '' : ' lontana');
+      if (bersaglio) c.b.setAttribute('aria-pressed', String(scelta)); else c.b.removeAttribute('aria-pressed');
+
+      c.nome.textContent = g.nome + (g.id === s.io.id ? ' (tu)' : '');
+
+      c.ruolo.textContent = '';
+      c.ruolo.hidden = !g.ruolo;
+      c.ruolo.className = 'ruolo ' + (g.ruolo || '');
+      if (g.ruolo) c.ruolo.append(disegno('i-' + g.ruolo, 'ico'), RUOLI[g.ruolo].nome);
+
+      const note = [];
+      if (s.fase === 'lobby' && g.id === s.hostId) note.push('Host');
+      if (!g.vivo) note.push('Eliminato');
+      else if (!g.connesso) note.push('Disconnesso');
+      const visione = s.io.visioni && s.io.visioni[g.id];
+      if (visione && !g.ruolo) note.push(visione === 'lupo' ? 'È un Lupo 🐺' : 'Non è un Lupo 👤');
+      if (s.fase === 'notte' && s.io.vivo && s.io.ruolo === 'guardia' && g.id === s.io.id && s.io.autoprotezioneUsata) {
+        note.push('Autoprotezione usata');
+      }
+      if (g.haVotato && g.vivo) note.push('Ha votato');
+      c.nota.textContent = note.join(', ');
+
+      let segno = '';
+      if (g.haVotato && g.vivo) segno = '✓';
+      if (s.votiLupi) {
+        const n = Object.values(s.votiLupi).filter((x) => x === g.id).length;
+        if (n) segno = '🐺 ' + n;
+      }
+      c.segno.textContent = segno;
+      c.segno.hidden = !segno;
+    });
+  }
+
+  /* ---------- Titolo, istruzioni e pulsante ---------- */
+  function istruzioni() {
+    const s = stato;
+    const io_ = s.io;
+    const scelto = selezione ? nomeDi(selezione) : '';
+    const fatto = io_.scelta ? nomeDi(io_.scelta) : '';
+    const r = { guida: '', nota: '', bottone: '', attivo: false, azione: null };
+
+    if (s.fase === 'lobby') {
+      const n = s.giocatori.filter((g) => g.connesso).length;
+      const mancano = s.minimo - n;
+      r.guida = n === 1 ? '1 giocatore nel villaggio' : n + ' giocatori nel villaggio';
+      const attesa = mancano > 0 ? (mancano === 1 ? 'Ne manca ancora 1 per iniziare.' : `Ne mancano ancora ${mancano} per iniziare.`) : '';
+      if (io_.id === s.hostId) {
+        r.nota = attesa || 'Ci siete tutti? Puoi iniziare.';
+        r.bottone = 'Inizia Partita';
+        r.attivo = mancano <= 0;
+        r.azione = () => socket.emit('inizia', {}, (x) => { if (x && x.errore) avvisa(x.errore); });
+      } else r.nota = attesa || `Aspettate che ${nomeDi(s.hostId)} inizi la partita.`;
+      return r;
+    }
+    if (s.fase === 'fine') {
+      r.guida = 'Partita finita';
+      if (io_.id === s.hostId) {
+        r.nota = 'Rigiocate con le stesse persone, stessa stanza.';
+        r.bottone = 'Torna alla Lobby';
+        r.attivo = true;
+        r.azione = () => socket.emit('lobby');
+      } else r.nota = `${nomeDi(s.hostId)} può riportarvi in lobby per un'altra partita.`;
+      return r;
+    }
+    const votanti = s.giocatori.filter((g) => g.vivo);
+    const quanti = `${votanti.filter((g) => g.haVotato).length} su ${votanti.length} hanno votato.`;
+    if (io_.spettatore) {
+      r.guida = 'Sei stato eliminato';
+      r.nota = 'Guardi da spettatore: vedi tutto, ma non puoi scrivere né votare.' +
+        (s.fase === 'votazione' || s.fase === 'ballottaggio' ? ' ' + quanti : '');
+      if (s.fase !== 'notte') r.bottone = s.fase === 'dibattito' ? 'Passa al voto' : 'Vota';
+      return r;
+    }
+
+    const invia = () => socket.emit('scegli', { id: selezione, turno: s.turno }, (x) => {
+      if (x && x.errore) avvisa(x.errore);
+    });
+    if (s.fase === 'notte') {
+      const testi = {
+        lupo: ['Chi sbranate stanotte?', 'Sbrana', 'Vuoi sbranare'],
+        guardia: ['Chi proteggi stanotte?', 'Proteggi', 'Stai proteggendo'],
+        veggente: ['Di chi vuoi scoprire la natura?', 'Scruta', 'Hai scrutato'],
+        puttana: ['Da chi passi la notte?', 'Passa la notte da', 'Passi la notte da']
+      }[io_.ruolo];
+      if (!testi) {
+        r.guida = 'Stai dormendo';
+        r.nota = 'Aspetta l\'alba per scoprire che cosa è successo.';
+        return r;
+      }
+      if (fatto && io_.ruolo !== 'lupo') {
+        r.guida = `${testi[2]} ${io_.scelta === io_.id ? 'te stessa' : fatto}`;
+        const v = io_.visioni[io_.scelta];
+        r.nota = io_.ruolo === 'veggente' && v ? (v === 'lupo' ? 'È un Lupo 🐺' : 'Non è un Lupo 👤') : 'Aspetta che finisca la notte.';
+        return r;
+      }
+      r.guida = fatto ? `${testi[2]} ${fatto}` : testi[0];
+      r.nota = fatto ? 'Puoi cambiare idea finché la notte non finisce.' : 'Tocca una casa, poi conferma.';
+      if (io_.ruolo === 'guardia') r.nota += io_.autoprotezioneUsata ? ' Non puoi più proteggere te stessa.' : ' Puoi proteggere te stessa una volta sola.';
+      r.bottone = scelto ? `${testi[1]} ${selezione === io_.id ? 'te stessa' : scelto}` : 'Conferma';
+      r.attivo = !!selezione && selezione !== io_.scelta;
+      r.azione = invia;
+      return r;
+    }
+    if (s.fase === 'dibattito') {
+      r.guida = 'Discutete nella chat: chi è il Lupo?';
+      r.nota = `Per votare subito: ${s.salto.premuti} su ${s.salto.servono} richieste.`;
+      r.bottone = s.salto.io ? 'Richiesta inviata' : 'Passa al voto';
+      r.attivo = !s.salto.io;
+      r.azione = () => socket.emit('salta');
+      return r;
+    }
+    if (fatto) {
+      r.guida = `Hai votato ${fatto}`;
+      r.nota = quanti;
+      return r;
+    }
+    r.guida = s.fase === 'ballottaggio' ? 'Ballottaggio: scegli tra i giocatori in parità' : 'Chi mandi al rogo?';
+    r.nota = 'Tocca una casa, poi conferma. ' + quanti;
+    r.bottone = scelto ? `Vota ${scelto}` : 'Vota';
+    r.attivo = !!selezione;
+    r.azione = invia;
+    return r;
+  }
+  let azione = null;
+  $('btn-azione').addEventListener('click', () => { if (azione) azione(); });
+
+  function titolo() {
+    const s = stato;
+    if (s.fase === 'fine') return s.vincitore === 'lupi' ? 'Vincono i Lupi' : 'Vincono i Villici';
+    if (s.fase === 'votazione') return 'Al voto: chi va al rogo?';
+    if (s.fase === 'ballottaggio') return 'Parità: si vota ancora';
+    return s.annuncio || 'Cala la prima notte sul villaggio';
+  }
+
+  function disegnaRiepilogo() {
+    const box = $('riepilogo');
+    box.textContent = '';
+    const gruppi = [
+      ['Lupi', stato.giocatori.filter((g) => g.ruolo === 'lupo')],
+      ['Villaggio', stato.giocatori.filter((g) => g.ruolo !== 'lupo')]
+    ];
+    if (stato.vincitore === 'villici') gruppi.reverse();
+    for (const [nome, lista] of gruppi) {
+      const sez = crea('div');
+      sez.appendChild(crea('h3', '', nome));
+      const ul = crea('ul');
+      for (const g of lista) {
+        const li = crea('li', g.ruolo + (g.vivo ? '' : ' fuori'));
+        const d = crea('div');
+        d.append(crea('b', '', g.nome + (g.id === stato.io.id ? ' (tu)' : '')),
+          crea('small', '', RUOLI[g.ruolo].nome + (g.vivo ? ', sopravvive' : ', eliminato')));
+        li.append(disegno('i-' + g.ruolo, 'ico'), d);
+        ul.appendChild(li);
+      }
+      sez.appendChild(ul);
+      box.appendChild(sez);
+    }
+  }
+
+  function disegna() {
+    const s = stato;
+    if (!s) return;
+    $('home').hidden = true;
+    $('stanza').hidden = false;
+    $('barra').hidden = false;
+
+    const tema = { dibattito: 'giorno', votazione: 'voto', ballottaggio: 'voto' }[s.fase] ||
+      (s.fase === 'fine' && s.vincitore === 'villici' ? 'giorno' : 'notte');
+    document.body.dataset.tema = tema;
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue('--fondo').trim();
+
+    $('fase').textContent = NOMI_FASE[s.fase](s);
+    const badge = $('badge');
+    badge.hidden = !s.io.ruolo;
+    if (s.io.ruolo) {
+      badge.textContent = '';
+      badge.className = 'badge ' + s.io.ruolo;
+      badge.append(disegno('i-' + s.io.ruolo, 'ico'), RUOLI[s.io.ruolo].nome);
+    }
+
+    const lobby = s.fase === 'lobby';
+    const fine = s.fase === 'fine';
+    $('titolo').hidden = lobby;
+    $('titolo').textContent = lobby ? '' : titolo();
+    $('codice-grande').hidden = !lobby;
+    $('codice-stanza').textContent = s.codice;
+    $('case').hidden = fine;
+    $('riepilogo').hidden = !fine;
+    if (fine) disegnaRiepilogo(); else disegnaCase();
+
+    const r = istruzioni();
+    $('guida').textContent = r.guida;
+    $('guida-nota').textContent = r.nota;
+    $('btn-azione').hidden = !r.bottone;
+    $('btn-azione').textContent = r.bottone;
+    $('btn-azione').disabled = !r.attivo;
+    azione = r.attivo ? r.azione : null;
+
+    disegnaSchede();
+    disegnaScrittura();
+    batti();
+  }
+
+  /* ---------- Timer: la luna e il sole attraversano il cielo ---------- */
+  function batti() {
+    const t = $('timer');
+    const astro = $('astro');
+    if (!stato || fineFase === null) {
+      t.textContent = '';
+      t.classList.remove('poco');
+      astro.style.left = '82%';
+      astro.style.top = '50px';
+      return;
+    }
+    const resta = Math.max(0, fineFase - performance.now());
+    const sec = Math.ceil(resta / 1000);
+    t.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    t.classList.toggle('poco', sec <= 10);
+    const p = 1 - resta / stato.durata;
+    astro.style.left = (7 + 86 * p) + '%';
+    astro.style.top = (58 - 18 * Math.sin(Math.PI * p)) + 'px';
+  }
+  setInterval(batti, 200);
+})();
+</script>
+</body>
+</html>
